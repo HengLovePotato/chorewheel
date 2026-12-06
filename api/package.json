@@ -21,8 +21,8 @@
     "db:seed": "tsx src/scripts/seed.ts",
     "openapi": "tsx src/scripts/export-openapi.ts ../docs/openapi.yaml",
     "test": "vitest run",
-    "test:unit": "vitest run test/unit",
-    "test:integration": "vitest run test/integration"
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

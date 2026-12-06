@@ -75,10 +75,7 @@ export class HouseholdService {
   constructor(private readonly db: Database) {}
 
   async household(actor: Actor): Promise<HouseholdDto> {
-    const [h] = await this.db
-      .select()
-      .from(households)
-      .where(eq(households.id, actor.householdId));
+    const [h] = await this.db.select().from(households).where(eq(households.id, actor.householdId));
     if (!h) throw notFound('Household');
     const today = await householdToday(this.db, h.id);
     // Only parents need the code that lets children sign in.
@@ -115,10 +112,7 @@ export class HouseholdService {
         .select({ memberId: redemptions.memberId, cost: redemptions.cost })
         .from(redemptions)
         .where(
-          and(
-            eq(redemptions.householdId, actor.householdId),
-            eq(redemptions.status, 'requested'),
-          ),
+          and(eq(redemptions.householdId, actor.householdId), eq(redemptions.status, 'requested')),
         ),
       this.db
         .select({ assigneeId: tasks.assigneeId, dueOn: tasks.dueOn, status: tasks.status })

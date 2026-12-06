@@ -43,7 +43,10 @@ export function transitionTask(
 
   if (action === 'complete') {
     if (!isParent && !actor.isAssignee) {
-      throw new AppError('forbidden', 'Only the assigned member or a parent can complete this task');
+      throw new AppError(
+        'forbidden',
+        'Only the assigned member or a parent can complete this task',
+      );
     }
   } else if (!isParent) {
     throw new AppError('forbidden', 'Only parents can review tasks');

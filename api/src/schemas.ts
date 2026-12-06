@@ -97,7 +97,12 @@ export const memberPatchBody = z
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' });
 export const ledgerEntrySchema = z
-  .object({ id: z.number().int(), delta: z.number().int(), reason: z.string(), createdAt: z.string() })
+  .object({
+    id: z.number().int(),
+    delta: z.number().int(),
+    reason: z.string(),
+    createdAt: z.string(),
+  })
   .meta({ id: 'LedgerEntry' });
 
 // ---------- chores ----------

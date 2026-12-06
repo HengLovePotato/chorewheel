@@ -44,7 +44,9 @@ export class AuthService {
     const email = input.email.trim().toLowerCase();
     const timezone = input.timezone ?? 'UTC';
     if (!isValidTimeZone(timezone)) {
-      throw new AppError('validation_failed', 'Unknown time zone', { timezone: 'Unknown time zone' });
+      throw new AppError('validation_failed', 'Unknown time zone', {
+        timezone: 'Unknown time zone',
+      });
     }
     const existing = await this.db
       .select({ id: members.id })

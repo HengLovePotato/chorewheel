@@ -8,7 +8,11 @@ import {
   type RedemptionStatus,
   type Reward,
 } from '../db/schema.js';
-import { availablePoints, transitionRedemption, type RedemptionAction } from '../domain/workflow.js';
+import {
+  availablePoints,
+  transitionRedemption,
+  type RedemptionAction,
+} from '../domain/workflow.js';
 import { AppError, forbidden, notFound } from '../lib/errors.js';
 import { assertParent, iso, type Actor, type MemberRef } from './types.js';
 
