@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, typecheck, migrate, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: chorewheel
+          POSTGRES_PASSWORD: chorewheel
+          POSTGRES_DB: chorewheel_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U chorewheel"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://chorewheel:chorewheel@localhost:5432/chorewheel_test
+      TEST_DATABASE_URL: postgres://chorewheel:chorewheel@localhost:5432/chorewheel_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - name: Apply migrations
+        run: npm run db:migrate
+      - name: Unit and integration tests
+        run: npm test
+      - run: npm run build
+
+  mobile:
+    name: Mobile (lint, typecheck, test, web export)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run lint -- --max-warnings 0
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - name: Export web build
+        run: npm run build:web
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:4000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: mobile/dist
+          retention-days: 7
+
+  e2e:
+    name: Browser smoke test (Playwright)
+    runs-on: ubuntu-latest
+    needs: [api, mobile]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: chorewheel
+          POSTGRES_PASSWORD: chorewheel
+          POSTGRES_DB: chorewheel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U chorewheel"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://chorewheel:chorewheel@localhost:5432/chorewheel
+      JWT_SECRET: ci-only-secret-ci-only-secret-0123456789
+      CORS_ORIGINS: http://localhost:8080
+      LOG_LEVEL: warn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: mobile/dist
+      - name: Start API with demo data
+        working-directory: api
+        run: |
+          npm ci
+          npm run db:migrate
+          npm run db:seed
+          nohup npx tsx src/server.ts > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4000/healthz && break; sleep 1; done
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Serve web build and run smoke test
+        working-directory: e2e
+        run: |
+          nohup node serve.mjs ../mobile/dist 8080 > web.log 2>&1 &
+          sleep 1
+          npm run smoke
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: |
+            e2e/failure.png
+            api/api.log
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    needs: [api, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
