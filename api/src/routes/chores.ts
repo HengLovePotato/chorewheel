@@ -7,7 +7,7 @@ export const choreRoutes: FastifyPluginAsyncZod = async (app) => {
   const svc = app.services.chores;
 
   app.get(
-    '/',
+    '/chores',
     {
       schema: {
         tags: ['chores'],
@@ -19,7 +19,7 @@ export const choreRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   app.post(
-    '/',
+    '/chores',
     {
       schema: {
         tags: ['chores'],
@@ -32,7 +32,7 @@ export const choreRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   app.get(
-    '/:id',
+    '/chores/:id',
     {
       schema: {
         tags: ['chores'],
@@ -45,7 +45,7 @@ export const choreRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   app.patch(
-    '/:id',
+    '/chores/:id',
     {
       schema: {
         tags: ['chores'],
@@ -59,7 +59,7 @@ export const choreRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   app.delete(
-    '/:id',
+    '/chores/:id',
     {
       schema: {
         tags: ['chores'],

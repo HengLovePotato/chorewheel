@@ -206,7 +206,7 @@ export async function buildApp({
       await api.register(async (secured) => {
         secured.addHook('onRequest', secured.authenticate);
         await secured.register(householdRoutes);
-        await secured.register(choreRoutes, { prefix: '/chores' });
+        await secured.register(choreRoutes);
         await secured.register(taskRoutes);
         await secured.register(rewardRoutes);
       });
