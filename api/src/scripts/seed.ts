@@ -157,6 +157,14 @@ export async function seed(db: Database, now = new Date()): Promise<void> {
       pool: [ethan, sofia],
     },
     {
+      title: 'Piano practice',
+      description: '20 minutes, scales first. Tick it off when the timer goes.',
+      points: 10,
+      recurrence: 'daily',
+      requiresApproval: true,
+      pool: [sofia],
+    },
+    {
       title: 'Wash the car',
       description: 'Bucket, sponge, and dry it with the old towels before it spots.',
       points: 40,
@@ -208,7 +216,10 @@ export async function seed(db: Database, now = new Date()): Promise<void> {
     } else if (roll < 0.15) {
       status = 'todo';
     }
-    if (daysAgo === 1 && requiresApproval && status === 'approved') status = 'submitted';
+    // Make the last two days predictable so the demo always has something to act on:
+    // yesterday's checked chores wait for review, and Leo forgot his recent jobs.
+    if (daysAgo <= 2 && task.assigneeId === leo) status = 'todo';
+    else if (daysAgo === 1 && requiresApproval) status = 'submitted';
     if (status === 'todo') continue;
 
     const at = new Date(`${task.dueOn}T11:30:00Z`);
