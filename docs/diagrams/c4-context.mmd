@@ -1,0 +1,16 @@
+flowchart TB
+    parent["<b>Parent</b><br/>[Person]<br/>Sets up chores and rewards,<br/>reviews finished work"]
+    kid["<b>Child</b><br/>[Person]<br/>Checks off chores,<br/>saves points for rewards"]
+    cw["<b>Chorewheel</b><br/>[Software System]<br/>Rotates chores fairly, tracks approvals,<br/>points, streaks and reward requests"]
+    expo["<b>Expo Go / app stores</b><br/>[External System]<br/>Runs the native app on phones"]
+
+    parent -- "Uses (phone or browser)" --> cw
+    kid -- "Uses (phone or browser)" --> cw
+    cw -. "Distributed through" .-> expo
+
+    classDef person fill:#0F766E,stroke:#115E59,color:#FFFFFF
+    classDef system fill:#1D4ED8,stroke:#1E3A8A,color:#FFFFFF
+    classDef external fill:#9CA3AF,stroke:#6B7280,color:#FFFFFF
+    class parent,kid person
+    class cw system
+    class expo external

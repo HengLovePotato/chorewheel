@@ -1,0 +1,80 @@
+erDiagram
+    HOUSEHOLDS ||--o{ MEMBERS : "has"
+    HOUSEHOLDS ||--o{ CHORES : "defines"
+    HOUSEHOLDS ||--o{ REWARDS : "offers"
+    CHORES ||--o{ CHORE_ASSIGNEES : "rotates through"
+    MEMBERS ||--o{ CHORE_ASSIGNEES : "takes turns in"
+    CHORES ||--o{ TASKS : "generates"
+    MEMBERS ||--o{ TASKS : "is assigned"
+    REWARDS ||--o{ REDEMPTIONS : "requested as"
+    MEMBERS ||--o{ REDEMPTIONS : "asks for"
+    MEMBERS ||--o{ POINTS_LEDGER : "earns / spends"
+    TASKS |o--o| POINTS_LEDGER : "credits"
+    REDEMPTIONS |o--o| POINTS_LEDGER : "debits"
+
+    HOUSEHOLDS {
+        uuid id PK
+        text name
+        text invite_code UK "kid sign-in code"
+        text timezone "IANA zone"
+        timestamptz created_at
+    }
+    MEMBERS {
+        uuid id PK
+        uuid household_id FK
+        member_role role "parent | child"
+        text display_name "unique per household (case-insensitive)"
+        text email UK "parents only"
+        text password_hash "parents only"
+        text pin_hash "children only"
+        text color
+    }
+    CHORES {
+        uuid id PK
+        uuid household_id FK
+        text title
+        int points "1..1000"
+        recurrence_kind recurrence "once | daily | weekly"
+        smallint weekdays "bit mask Mon=1..Sun=64"
+        date start_date
+        bool requires_approval
+        timestamptz archived_at
+    }
+    CHORE_ASSIGNEES {
+        uuid chore_id PK, FK
+        uuid member_id PK, FK
+        smallint position "rotation order"
+    }
+    TASKS {
+        uuid id PK
+        uuid chore_id FK
+        uuid assignee_id FK
+        date due_on "unique with chore_id"
+        int points "snapshot"
+        task_status status
+        text note "review feedback"
+        uuid reviewed_by FK
+    }
+    REWARDS {
+        uuid id PK
+        uuid household_id FK
+        text title
+        int cost
+        timestamptz archived_at
+    }
+    REDEMPTIONS {
+        uuid id PK
+        uuid reward_id FK
+        uuid member_id FK
+        int cost "snapshot"
+        redemption_status status
+        uuid decided_by FK
+    }
+    POINTS_LEDGER {
+        bigint id PK
+        uuid member_id FK
+        int delta "+ earned / - spent"
+        text reason
+        uuid task_id UK, FK
+        uuid redemption_id UK, FK
+    }

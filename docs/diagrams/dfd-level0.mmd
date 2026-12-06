@@ -1,0 +1,14 @@
+flowchart LR
+    parent(["Parent"])
+    kid(["Child"])
+    system(("0<br/>Chorewheel"))
+
+    parent -- "sign-up / sign-in<br/>chores, rewards, children<br/>approve / send back / excuse" --> system
+    system -- "family progress, approval queue<br/>balances, streaks, family code" --> parent
+    kid -- "family code + name + PIN<br/>'I did it!'<br/>reward requests" --> system
+    system -- "today's chores, feedback notes<br/>points to spend, streak" --> kid
+
+    classDef ext fill:#FEF3C7,stroke:#B45309,color:#1C1917
+    classDef proc fill:#CCEBE6,stroke:#0F766E,color:#1C1917,stroke-width:2px
+    class parent,kid ext
+    class system proc

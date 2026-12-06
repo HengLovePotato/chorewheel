@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor K as Child
+    actor P as Parent
+    participant A as Mobile app
+    participant API as API
+    participant DB as PostgreSQL
+
+    K->>A: Open Today
+    A->>API: GET /tasks?from&to
+    API->>DB: Load active chores + rotation pools
+    API->>API: planTasks(): occurrence n → pool[n mod size]
+    API->>DB: INSERT tasks ... ON CONFLICT (chore_id, due_on) DO NOTHING
+    API-->>A: Today's tasks
+    K->>A: "I did it!"
+    A->>API: POST /tasks/{id}/complete
+    API->>DB: SELECT task ... FOR UPDATE
+    API->>API: transitionTask(todo, complete, child) → submitted
+    API->>DB: UPDATE task status = submitted
+    API-->>A: Task (Waiting for approval)
+
+    P->>A: Open Approvals
+    A->>API: GET /approvals
+    API-->>A: Submitted tasks + reward requests
+    alt Looks good
+        P->>A: Approve
+        A->>API: POST /tasks/{id}/approve
+        API->>DB: UPDATE status = approved
+        API->>DB: INSERT points_ledger (+points, task_id UNIQUE)
+    else Needs another go
+        P->>A: Send back with note
+        A->>API: POST /tasks/{id}/reject {note}
+        API->>DB: UPDATE status = rejected, note
+    end
+    API-->>A: Updated task (app then refreshes balances and streaks)

@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    [*] --> todo : generated from chore schedule
+    todo --> submitted : complete (child, approval needed)
+    todo --> approved : complete (no approval needed, or by parent) / +points
+    submitted --> approved : approve (parent) / +points
+    submitted --> rejected : reject with note (parent)
+    rejected --> submitted : complete again (child)
+    rejected --> approved : complete (parent) / +points
+    todo --> excused : excuse (parent)
+    submitted --> excused : excuse (parent)
+    rejected --> excused : excuse (parent)
+    excused --> todo : reopen (parent)
+    approved --> [*]
+
+    note right of approved
+        Terminal. Points are credited once:
+        points_ledger.task_id is UNIQUE.
+    end note

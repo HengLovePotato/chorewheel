@@ -1,0 +1,24 @@
+flowchart LR
+    parent["<b>Parent</b><br/>[Person]"]
+    kid["<b>Child</b><br/>[Person]"]
+
+    subgraph boundary["Chorewheel [Software System]"]
+        app["<b>Mobile app</b><br/>[Expo SDK 58, React Native,<br/>Expo Router, TanStack Query]<br/>iOS / Android via Expo Go,<br/>web via react-native-web"]
+        web["<b>Web host</b><br/>[nginx]<br/>Serves the exported web build"]
+        api["<b>API</b><br/>[Node 22, Fastify 5, Zod,<br/>Drizzle ORM]<br/>REST + OpenAPI, JWT auth,<br/>rotation and review rules"]
+        db[("<b>Database</b><br/>[PostgreSQL 16]<br/>Households, chores, tasks,<br/>rewards, points ledger")]
+    end
+
+    parent --> app
+    kid --> app
+    web -- "HTML/JS bundle" --> app
+    app -- "JSON over HTTPS<br/>Bearer JWT" --> api
+    api -- "SQL (node-postgres pool)" --> db
+
+    classDef person fill:#0F766E,stroke:#115E59,color:#FFFFFF
+    classDef container fill:#2563EB,stroke:#1E3A8A,color:#FFFFFF
+    classDef store fill:#1E40AF,stroke:#1E3A8A,color:#FFFFFF
+    class parent,kid person
+    class app,web,api container
+    class db store
+    style boundary fill:#F8FAFC,stroke:#1E3A8A,stroke-dasharray: 5 5,color:#1E3A8A

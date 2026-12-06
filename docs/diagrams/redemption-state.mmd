@@ -1,0 +1,9 @@
+stateDiagram-v2
+    direction LR
+    [*] --> requested : redeem (child)<br/>needs available ≥ cost<br/>points reserved
+    requested --> approved : approve (parent) / −cost
+    requested --> declined : decline (parent)
+    requested --> cancelled : cancel (child who asked)
+    approved --> [*]
+    declined --> [*]
+    cancelled --> [*]

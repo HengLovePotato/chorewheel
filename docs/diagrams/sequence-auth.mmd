@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor K as Child
+    participant A as Mobile app
+    participant S as SecureStore / localStorage
+    participant API as API (Fastify)
+    participant DB as PostgreSQL
+
+    K->>A: Family code, name, PIN
+    A->>API: POST /api/v1/auth/kid-login
+    Note over API: Rate limited (10/min per IP)
+    API->>DB: Find child by invite code + name (case-insensitive)
+    DB-->>API: member row (pin_hash)
+    API->>API: bcrypt compare (dummy hash if not found)
+    alt valid
+        API-->>A: 200 {token (JWT, 7d), member, household}
+        A->>S: Save token
+        A->>A: Navigate to Today
+    else invalid
+        API-->>A: 401 invalid_credentials
+        A-->>K: "Those sign-in details do not match"
+    end
+
+    Note over A,API: Every later request
+    A->>API: GET /api/v1/... (Authorization: Bearer JWT)
+    API->>API: Verify signature and expiry
+    API->>DB: Reload member (removed members lose access)
+    API-->>A: 200 data, or 401 → app clears token and signs out

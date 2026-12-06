@@ -1,0 +1,22 @@
+flowchart LR
+    app["Mobile app"]
+
+    subgraph apiBox["API [Fastify]"]
+        routes["<b>Routes</b><br/>auth, household, chores,<br/>tasks, rewards<br/>(Zod request/response schemas)"]
+        auth["<b>Auth hook</b><br/>JWT verify +<br/>member reload"]
+        services["<b>Services</b><br/>AuthService, HouseholdService,<br/>ChoreService, TaskService,<br/>RewardService"]
+        domain["<b>Domain rules</b><br/>schedule.ts (rotation)<br/>workflow.ts (state machines)<br/>streak.ts"]
+        drizzle["<b>Drizzle ORM</b><br/>schema.ts + SQL migrations"]
+        swagger["<b>OpenAPI</b><br/>@fastify/swagger"]
+    end
+    db[("PostgreSQL")]
+
+    app --> routes
+    routes --> auth
+    routes --> services
+    routes -. "generate spec" .-> swagger
+    services --> domain
+    services --> drizzle --> db
+
+    classDef c fill:#DBEAFE,stroke:#1D4ED8,color:#1C1917
+    class routes,auth,services,domain,drizzle,swagger c

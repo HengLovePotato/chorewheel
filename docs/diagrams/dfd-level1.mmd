@@ -1,0 +1,45 @@
+flowchart LR
+    parent(["Parent"])
+    kid(["Child"])
+
+    p1(("1<br/>Authenticate"))
+    p2(("2<br/>Manage household<br/>& chores"))
+    p3(("3<br/>Plan tasks<br/>(rotation)"))
+    p4(("4<br/>Review workflow"))
+    p5(("5<br/>Rewards &<br/>points"))
+
+    d1[("D1 households / members")]
+    d2[("D2 chores / chore_assignees")]
+    d3[("D3 tasks")]
+    d4[("D4 rewards / redemptions")]
+    d5[("D5 points_ledger")]
+
+    parent -- "credentials" --> p1
+    kid -- "code, name, PIN" --> p1
+    p1 <-- "verify hash" --> d1
+    p1 -- "JWT" --> parent & kid
+
+    parent -- "chore definitions,<br/>children" --> p2
+    p2 --> d1
+    p2 --> d2
+
+    d2 -- "schedule + pool" --> p3
+    p3 -- "idempotent inserts" --> d3
+
+    kid -- "complete" --> p4
+    parent -- "approve / reject / excuse" --> p4
+    p4 <--> d3
+    p4 -- "+points" --> d5
+
+    kid -- "redeem" --> p5
+    parent -- "approve / decline" --> p5
+    p5 <--> d4
+    p5 <-- "balance check / -points" --> d5
+    p5 -- "balances, streaks" --> parent & kid
+
+    classDef ext fill:#FEF3C7,stroke:#B45309,color:#1C1917
+    classDef proc fill:#CCEBE6,stroke:#0F766E,color:#1C1917
+    classDef store fill:#F1EEE7,stroke:#6B645A,color:#1C1917
+    class parent,kid ext
+    class p1,p2,p3,p4,p5 proc
+    class d1,d2,d3,d4,d5 store
