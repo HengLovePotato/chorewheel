@@ -1,7 +1,8 @@
 /**
  * Seeds a realistic demo family. WIPES all existing data first.
  *
- *   npm run db:seed
+ *   npm run db:seed                 # reset and seed
+ *   npm run db:seed -- --if-empty   # seed only when there are no households yet
  */
 import { and, eq, lt, sql } from 'drizzle-orm';
 import { createDb, type Database } from '../db/client.js';
@@ -337,8 +338,20 @@ if (isMain) {
     process.exit(1);
   }
   const { db, pool } = createDb(url);
-  seed(db)
-    .then(() => {
+  const onlyIfEmpty = process.argv.includes('--if-empty');
+  (async () => {
+    if (onlyIfEmpty) {
+      const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(households);
+      if ((row?.n ?? 0) > 0) {
+        console.info('Database already has data; skipping the demo seed.');
+        return false;
+      }
+    }
+    await seed(db);
+    return true;
+  })()
+    .then((seeded) => {
+      if (!seeded) return;
       console.info('Seeded demo family "The Tan Family"');
       console.info(`  Parents: ${DEMO.parents.map((p) => p.email).join(', ')} / ${DEMO.password}`);
       console.info(

@@ -31,7 +31,7 @@ afterAll(async () => {
 
 describe('OpenAPI document', () => {
   it('documents every operation with a summary and tag', () => {
-    const spec = app.swagger() as {
+    const spec = app.swagger() as unknown as {
       paths: Record<string, Record<string, Record<string, unknown>>>;
     };
     const operations = Object.values(spec.paths).flatMap((ops) => Object.values(ops));
